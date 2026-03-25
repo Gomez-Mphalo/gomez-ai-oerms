@@ -1,0 +1,521 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: Gomez AI Quantum-OERMS Systems API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: incidents
+    description: Ethics/reputation incident management
+  - name: sectors
+    description: Sector management
+  - name: reputation
+    description: Reputation scores
+  - name: alerts
+    description: System alerts
+  - name: reports
+    description: Analytical reports
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /incidents:
+    get:
+      operationId: listIncidents
+      tags: [incidents]
+      summary: List all incidents
+      parameters:
+        - name: sector
+          in: query
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: severity
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of incidents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Incident"
+    post:
+      operationId: createIncident
+      tags: [incidents]
+      summary: Report a new incident
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateIncidentRequest"
+      responses:
+        "201":
+          description: Incident created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+
+  /incidents/{id}:
+    get:
+      operationId: getIncident
+      tags: [incidents]
+      summary: Get incident by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Incident details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateIncident
+      tags: [incidents]
+      summary: Update an incident
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateIncidentRequest"
+      responses:
+        "200":
+          description: Updated incident
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+
+  /sectors:
+    get:
+      operationId: listSectors
+      tags: [sectors]
+      summary: List all sectors
+      responses:
+        "200":
+          description: List of sectors
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Sector"
+    post:
+      operationId: createSector
+      tags: [sectors]
+      summary: Create a sector
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSectorRequest"
+      responses:
+        "201":
+          description: Sector created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sector"
+
+  /reputation:
+    get:
+      operationId: listReputationScores
+      tags: [reputation]
+      summary: List reputation scores for all entities
+      parameters:
+        - name: sector
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Reputation scores
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReputationScore"
+
+  /alerts:
+    get:
+      operationId: listAlerts
+      tags: [alerts]
+      summary: List active alerts
+      responses:
+        "200":
+          description: Active alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Alert"
+    post:
+      operationId: createAlert
+      tags: [alerts]
+      summary: Create an alert
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAlertRequest"
+      responses:
+        "201":
+          description: Alert created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Alert"
+
+  /reports/dashboard:
+    get:
+      operationId: getDashboardStats
+      tags: [reports]
+      summary: Get dashboard statistics
+      responses:
+        "200":
+          description: Dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+        - message
+
+    Incident:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+          description: "e.g. ethical_scandal, corruption, cybersecurity, miscommunication, public_mistrust, quantum_risk, ai_ethics, blockchain, robotics, drones, stem, gen_ai, cryptography, cloud"
+        sector:
+          type: string
+          description: "Public or private sector, or specific ministry/industry"
+        severity:
+          type: string
+          enum: [low, medium, high, critical]
+        status:
+          type: string
+          enum: [open, investigating, resolved, closed]
+        reportedBy:
+          type: string
+        affectedEntity:
+          type: string
+        resolutionNotes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - description
+        - category
+        - sector
+        - severity
+        - status
+        - reportedBy
+        - affectedEntity
+        - createdAt
+        - updatedAt
+
+    CreateIncidentRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        sector:
+          type: string
+        severity:
+          type: string
+          enum: [low, medium, high, critical]
+        reportedBy:
+          type: string
+        affectedEntity:
+          type: string
+      required:
+        - title
+        - description
+        - category
+        - sector
+        - severity
+        - reportedBy
+        - affectedEntity
+
+    UpdateIncidentRequest:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [open, investigating, resolved, closed]
+        resolutionNotes:
+          type: string
+        severity:
+          type: string
+          enum: [low, medium, high, critical]
+
+    Sector:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+          enum: [public, private, global]
+        description:
+          type: string
+        country:
+          type: string
+        reputationScore:
+          type: number
+        incidentCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - type
+        - description
+        - country
+        - reputationScore
+        - incidentCount
+        - createdAt
+
+    CreateSectorRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [public, private, global]
+        description:
+          type: string
+        country:
+          type: string
+      required:
+        - name
+        - type
+        - description
+        - country
+
+    ReputationScore:
+      type: object
+      properties:
+        id:
+          type: integer
+        entityName:
+          type: string
+        sector:
+          type: string
+        score:
+          type: number
+          description: 0-100
+        trend:
+          type: string
+          enum: [improving, stable, declining]
+        lastUpdated:
+          type: string
+          format: date-time
+        activeIncidents:
+          type: integer
+        resolvedIncidents:
+          type: integer
+      required:
+        - id
+        - entityName
+        - sector
+        - score
+        - trend
+        - lastUpdated
+        - activeIncidents
+        - resolvedIncidents
+
+    Alert:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        message:
+          type: string
+        type:
+          type: string
+          enum: [ethics, cybersecurity, quantum, ai, blockchain, reputational, general]
+        priority:
+          type: string
+          enum: [low, medium, high, critical]
+        isRead:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - message
+        - type
+        - priority
+        - isRead
+        - createdAt
+
+    CreateAlertRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        message:
+          type: string
+        type:
+          type: string
+          enum: [ethics, cybersecurity, quantum, ai, blockchain, reputational, general]
+        priority:
+          type: string
+          enum: [low, medium, high, critical]
+      required:
+        - title
+        - message
+        - type
+        - priority
+
+    DashboardStats:
+      type: object
+      properties:
+        totalIncidents:
+          type: integer
+        openIncidents:
+          type: integer
+        criticalIncidents:
+          type: integer
+        resolvedIncidents:
+          type: integer
+        averageReputationScore:
+          type: number
+        totalSectors:
+          type: integer
+        activeAlerts:
+          type: integer
+        incidentsByCategory:
+          type: array
+          items:
+            type: object
+            properties:
+              category:
+                type: string
+              count:
+                type: integer
+            required:
+              - category
+              - count
+        incidentsBySeverity:
+          type: array
+          items:
+            type: object
+            properties:
+              severity:
+                type: string
+              count:
+                type: integer
+            required:
+              - severity
+              - count
+        recentIncidents:
+          type: array
+          items:
+            $ref: "#/components/schemas/Incident"
+      required:
+        - totalIncidents
+        - openIncidents
+        - criticalIncidents
+        - resolvedIncidents
+        - averageReputationScore
+        - totalSectors
+        - activeAlerts
+        - incidentsByCategory
+        - incidentsBySeverity
+        - recentIncidents
